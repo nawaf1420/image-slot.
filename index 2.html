@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d1118"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>استوديو استدعاء الصور</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1118;--panel:#171e29;--line:#2b3545;--accent:#6d83ff;--muted:#a8b2c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0d1118;z-index:5}
+h1{font-size:20px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:12px}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+h2{font-size:15px;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.filebtn{background:#273348;color:#fff;border:1px solid #3b4a62;border-radius:9px;padding:10px 13px;font-size:14px;font-weight:600;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent)}button:active{opacity:.8}
+input,select{background:#0d131d;border:1px solid #3a4658;border-radius:8px;padding:10px;color:white;font-size:15px;min-width:0}
+input[type=number]{width:92px}input[type=text]{flex:1;width:110px}
+label{font-size:12px;color:var(--muted);display:block;margin:8px 0 5px}
+#stageWrap{width:min(100%,620px);margin:auto;touch-action:none}
+#stage{width:100%;aspect-ratio:1;background-color:#202733;background-image:linear-gradient(45deg,#303846 25%,transparent 25%),linear-gradient(-45deg,#303846 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#303846 75%),linear-gradient(-45deg,transparent 75%,#303846 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;position:relative;overflow:hidden;border:1px solid #657083;border-radius:5px}
+.layer{position:absolute;touch-action:none;user-select:none;cursor:move;outline:1px dashed transparent}
+.layer.selected{outline:2px solid #78a0ff;outline-offset:1px}.layer img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+#layers,#library{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.thumb{background:#0d131d;border:1px solid var(--line);border-radius:9px;padding:6px;min-width:0}
+.thumb img{width:100%;aspect-ratio:1;object-fit:contain;background:#222a36;border-radius:5px}
+.thumb strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:5px 0}
+.thumb small{color:var(--muted)}
+.layerrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--line);border-radius:8px;margin:5px 0}
+.layerrow button{padding:6px 9px}
+.note{color:var(--muted);font-size:12px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:850px){main{grid-template-columns:1.05fr .95fr;align-items:start} .wide{grid-column:1/-1}#stageWrap{width:min(100%,560px)}}
+@media(max-width:420px){.grid2{grid-template-columns:1fr 1fr}button,.filebtn{padding:9px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><h1>استوديو استدعاء الصور</h1><p>لوحة مربعة 2000 × 2000 — مكتبة صور مرقمة وتصميم بالطبقات</p></header>
+<main>
+<section class="panel">
+<h2>معاينة التصميم</h2>
+<div id="stageWrap"><div id="stage"></div></div>
+<div class="row" style="justify-content:center;margin-top:10px">
+<button class="primary" id="exportBtn">تصدير PNG بدقة 2000×2000</button>
+<button id="saveProject">حفظ المشروع مع الصور</button>
+<label class="filebtn">فتح مشروع<input id="openProject" type="file" accept=".json,application/json" hidden></label>
+</div>
+<p class="note">اسحب العنصر داخل اللوحة لتحريكه. اختر عنصراً لتعديل حجمه وموقعه بدقة من أدوات التحكم.</p>
+</section>
+<section class="panel">
+<h2>إضافة الصور إلى المكتبة</h2>
+<div class="grid2">
+<div><label>رقم الصورة</label><input id="assetId" type="text" inputmode="numeric" placeholder="مثال: 231"></div>
+<div><label>نوع الصورة</label><select id="assetType"><option value="background">خلفية</option><option value="character">شخصية</option><option value="level">ليفل / نجوم</option><option value="frame">إطار</option><option value="logo">شعار</option><option value="other">أخرى</option></select></div>
+</div>
+<label>اختيار ملف الصورة</label><input id="assetFile" type="file" accept="image/*">
+<div class="row" style="margin-top:10px"><button class="primary" id="addAsset">إضافة للمكتبة</button><span class="note" id="assetMsg">الصور تحفظ محلياً على جهازك ولا تُرفع إلى الموقع.</span></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<h2>استدعاء صورة برقمها</h2>
+<div class="row"><input id="lookupId" type="text" inputmode="numeric" placeholder="اكتب رقم الصورة"><button class="primary" id="placeAsset">إضافة إلى التصميم</button></div>
+<p class="note">الخلفية تُضاف لتملأ اللوحة. بقية الصور تُضاف كعناصر مستقلة ويمكن تحريكها وتغيير حجمها.</p>
+</section>
+<section class="panel wide">
+<h2>مكتبة الصور</h2>
+<div class="row" style="margin-bottom:10px"><select id="filterType"><option value="all">كل الأنواع</option><option value="background">الخلفيات</option><option value="character">الشخصيات</option><option value="level">الليفل والنجوم</option><option value="frame">الإطارات</option><option value="logo">الشعارات</option><option value="other">أخرى</option></select><input id="search" type="text" placeholder="بحث برقم الصورة"></div>
+<div id="library"></div>
+</section>
+<section class="panel wide">
+<h2>الخانات المحفوظة A / B / C</h2>
+<p class="note">أنشئ خانة، حدد مكانها وحجمها على اللوحة، ثم اربطها برقم صورة. بعد حفظ القالب غيّر أرقام الصور فقط.</p>
+<div class="row">
+<input id="slotName" type="text" placeholder="اسم الخانة: A">
+<button class="primary" id="addSlot">إنشاء خانة</button>
+<button id="saveTemplate">حفظ القالب</button>
+<button id="loadTemplate">استعادة القالب</button>
+</div>
+<div id="slotList"></div>
+</section>
+<section class="panel wide">
+<h2>العناصر الموجودة في التصميم</h2><div id="layers"></div>
+<div id="editor" style="display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:10px">
+<h2 id="selectedTitle">تعديل العنصر</h2>
+<div class="grid2">
+<div><label>الموضع الأفقي X</label><input id="posX" type="number"></div>
+<div><label>الموضع العمودي Y</label><input id="posY" type="number"></div>
+<div><label>العرض</label><input id="layerW" type="number"></div>
+<div><label>الارتفاع</label><input id="layerH" type="number"></div>
+<div><label>ترتيب الطبقة</label><input id="zIndex" type="number"></div>
+<div><label>الشفافية %</label><input id="opacity" type="number" min="0" max="100"></div>
+</div>
+<div class="row" style="margin-top:10px"><button class="primary" id="applyEdit">تطبيق</button><button id="deleteLayer">حذف العنصر</button><button id="deselect">إلغاء التحديد</button></div>
+</div>
+</section>
+</main>
+<script>
+const DB='image-slot-studio-v1', STORE='assets';let db,assets=[],layers=[],slots=[],selected=null,selectedSlot=null,urls={};
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function putAsset(a){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(a);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function getAssets(){return new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function delAsset(id){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function urlFor(a){if(!urls[a.id])urls[a.id]=URL.createObjectURL(a.blob);return urls[a.id]}
+function renderLibrary(){let q=$('search').value.trim(),f=$('filterType').value;let list=assets.filter(a=>(f==='all'||a.type===f)&&(!q||a.id.includes(q)));$('library').innerHTML='';list.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).forEach(a=>{let d=document.createElement('div');d.className='thumb';d.innerHTML=`<img><strong>#${esc(a.id)}</strong><small>${typeName(a.type)}</small><div class="row" style="margin-top:6px"><button>إضافة</button><button>حذف</button></div>`;d.querySelector('img').src=urlFor(a);d.querySelectorAll('button')[0].onclick=()=>place(a.id);d.querySelectorAll('button')[1].onclick=async()=>{if(confirm('حذف الصورة من المكتبة؟')){await delAsset(a.id);assets=await getAssets();renderLibrary()}};$('library').append(d)})}
+function typeName(t){return {background:'خلفية',character:'شخصية',level:'ليفل / نجوم',frame:'إطار',logo:'شعار',other:'أخرى'}[t]||t}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function place(id){let a=assets.find(x=>x.id===String(id).trim());if(!a){alert('لم يتم العثور على هذا الرقم في المكتبة.');return}let bg=a.type==='background';let w=600,h=600;if(!bg){let im=new Image();im.src=urlFor(a);await im.decode();let scale=600/Math.max(im.naturalWidth,im.naturalHeight);w=Math.max(1,Math.round(im.naturalWidth*scale));h=Math.max(1,Math.round(im.naturalHeight*scale));}let l={uid:crypto.randomUUID(),assetId:a.id,x:bg?0:500,y:bg?0:400,w:bg?2000:w,h:bg?2000:h,z:bg?0:layers.length+1,opacity:100};if(bg){layers=layers.filter(x=>assets.find(y=>y.id===x.assetId)?.type!=='background')}layers.push(l);selected=l.uid;renderAll()}
+function renderStage(){let s=$('stage');s.innerHTML='';
+slots.forEach(sl=>{let d=document.createElement('div');d.className='layer'+(sl.uid===selectedSlot?' selected':'');d.style.left=sl.x/20+'%';d.style.top=sl.y/20+'%';d.style.width=sl.w/20+'%';d.style.height=sl.h/20+'%';d.style.zIndex=sl.z;d.style.border='2px dashed #f0b94b';d.style.background='rgba(240,185,75,.10)';d.style.display='flex';d.style.alignItems='center';d.style.justifyContent='center';d.style.color='white';d.style.fontWeight='bold';d.style.fontSize='22px';d.textContent=sl.name;d.onpointerdown=e=>{e.stopPropagation();selectedSlot=sl.uid;selected=null;renderAll();let sx=e.clientX,sy=e.clientY,ox=sl.x,oy=sl.y,rect=s.getBoundingClientRect();d.setPointerCapture(e.pointerId);d.onpointermove=ev=>{sl.x=Math.round(ox+(ev.clientX-sx)*2000/rect.width);sl.y=Math.round(oy+(ev.clientY-sy)*2000/rect.height);d.style.left=sl.x/20+'%';d.style.top=sl.y/20+'%';syncSlotEditor()};d.onpointerup=()=>d.onpointermove=null};s.append(d)});
+layers.slice().sort((a,b)=>a.z-b.z).forEach(l=>{let a=assets.find(x=>x.id===l.assetId);if(!a)return;let d=document.createElement('div');d.className='layer'+(l.uid===selected?' selected':'');d.style.left=(l.x/20)+'%';d.style.top=(l.y/20)+'%';d.style.width=(l.w/20)+'%';d.style.height=(l.h/20)+'%';d.style.zIndex=l.z;d.style.opacity=l.opacity/100;let im=document.createElement('img');im.src=urlFor(a);d.append(im);d.onpointerdown=e=>{e.stopPropagation();selected=l.uid;renderAll();let startX=e.clientX,startY=e.clientY,ox=l.x,oy=l.y,rect=s.getBoundingClientRect();d.setPointerCapture(e.pointerId);d.onpointermove=ev=>{l.x=Math.round(ox+(ev.clientX-startX)*2000/rect.width);l.y=Math.round(oy+(ev.clientY-startY)*2000/rect.height);d.style.left=l.x/20+'%';d.style.top=l.y/20+'%';syncEditor()};d.onpointerup=()=>{d.onpointermove=null}};s.append(d)});s.onclick=()=>{selected=null;renderAll()}}
+function renderLayers(){$('layers').innerHTML='';layers.slice().sort((a,b)=>b.z-a.z).forEach(l=>{let a=assets.find(x=>x.id===l.assetId);let d=document.createElement('div');d.className='layerrow';d.innerHTML=`<span>#${esc(l.assetId)} — ${esc(typeName(a?.type||''))}</span><button>تحديد</button>`;d.querySelector('button').onclick=()=>{selected=l.uid;renderAll()};$('layers').append(d)})}
+function syncEditor(){let l=layers.find(x=>x.uid===selected);$('editor').style.display=l?'block':'none';if(!l)return;$('selectedTitle').textContent='تعديل الصورة #'+l.assetId;[['posX','x'],['posY','y'],['layerW','w'],['layerH','h'],['zIndex','z'],['opacity','opacity']].forEach(([id,k])=>$(id).value=l[k])}
+function renderSlotList(){let host=$('slotList');host.innerHTML='';slots.forEach(sl=>{let row=document.createElement('div');row.className='layerrow';row.innerHTML=`<span><b>${esc(sl.name)}</b> — الصورة #${esc(sl.assetId||'غير محددة')}</span><span class="row"><input type="text" placeholder="رقم الصورة" value="${esc(sl.assetId||'')}" style="width:90px"><button>تحديد</button><button>حذف</button></span>`;let inp=row.querySelector('input');inp.onchange=()=>{sl.assetId=inp.value.trim();let existing=layers.find(x=>x.slotUid===sl.uid);let a=assets.find(x=>x.id===sl.assetId);if(a){if(existing){existing.assetId=a.id;existing.x=sl.x;existing.y=sl.y;existing.w=sl.w;existing.h=sl.h}else layers.push({uid:crypto.randomUUID(),slotUid:sl.uid,assetId:a.id,x:sl.x,y:sl.y,w:sl.w,h:sl.h,z:sl.z+1,opacity:100})}renderAll()};row.querySelectorAll('button')[0].onclick=()=>{selectedSlot=sl.uid;selected=null;renderAll()};row.querySelectorAll('button')[1].onclick=()=>{slots=slots.filter(x=>x.uid!==sl.uid);if(selectedSlot===sl.uid)selectedSlot=null;renderAll()};host.append(row)})}
+function syncSlotEditor(){let sl=slots.find(x=>x.uid===selectedSlot);if(!sl)return;let e=$('editor');e.style.display='block';$('selectedTitle').textContent='تعديل الخانة '+sl.name;[['posX','x'],['posY','y'],['layerW','w'],['layerH','h'],['zIndex','z']].forEach(([id,k])=>$(id).value=sl[k]);$('opacity').value=100}
+function renderAll(){renderStage();renderLayers();renderSlotList();if(selectedSlot)syncSlotEditor();else syncEditor()}
+$('addAsset').onclick=async()=>{let id=$('assetId').value.trim(),file=$('assetFile').files[0];if(!id||!file){alert('أدخل رقم الصورة واختر الملف.');return}let a={id,type:$('assetType').value,blob:file};await putAsset(a);assets=await getAssets();$('assetMsg').textContent='تمت إضافة الصورة #'+id;renderLibrary()}
+$('placeAsset').onclick=()=>place($('lookupId').value);
+$('filterType').onchange=renderLibrary;$('search').oninput=renderLibrary;
+$('applyEdit').onclick=()=>{if(selectedSlot){let sl=slots.find(x=>x.uid===selectedSlot);if(!sl)return;[['posX','x'],['posY','y'],['layerW','w'],['layerH','h'],['zIndex','z']].forEach(([id,k])=>sl[k]=Number($(id).value)||0);let linked=layers.find(x=>x.slotUid===sl.uid);if(linked){linked.x=sl.x;linked.y=sl.y;linked.w=sl.w;linked.h=sl.h}renderAll();return}let l=layers.find(x=>x.uid===selected);if(!l)return;[['posX','x'],['posY','y'],['layerW','w'],['layerH','h'],['zIndex','z'],['opacity','opacity']].forEach(([id,k])=>l[k]=Number($(id).value)||0);renderAll()};
+$('deleteLayer').onclick=()=>{if(selectedSlot){slots=slots.filter(x=>x.uid!==selectedSlot);selectedSlot=null}else{layers=layers.filter(x=>x.uid!==selected);selected=null}renderAll()};$('deselect').onclick=()=>{selected=null;selectedSlot=null;renderAll()};
+$('addSlot').onclick=()=>{let name=$('slotName').value.trim()||String.fromCharCode(65+slots.length);let sl={uid:crypto.randomUUID(),name,x:500,y:500,w:500,h:500,z:layers.length+slots.length+1,assetId:''};slots.push(sl);selectedSlot=sl.uid;selected=null;$('slotName').value='';renderAll()};
+$('saveTemplate').onclick=()=>{localStorage.setItem('image-slot-template',JSON.stringify(slots));alert('تم حفظ القالب على هذا الجهاز.')};
+$('loadTemplate').onclick=()=>{let v=localStorage.getItem('image-slot-template');if(!v){alert('لا يوجد قالب محفوظ.');return}slots=JSON.parse(v);selectedSlot=null;renderAll()};
+
+$('saveProject').onclick=async()=>{let packed=[];for(const a of assets){let dataUrl=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(a.blob)});packed.push({id:a.id,type:a.type,dataUrl})}let data={format:'image-slot-studio',version:3,layers,slots,assets:packed};download(new Blob([JSON.stringify(data)],{type:'application/json'}),'design-project-with-images.json')};
+$('openProject').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(d.format!=='image-slot-studio')throw 0;if(d.assets){for(const a of d.assets){let blob=await (await fetch(a.dataUrl)).blob();await putAsset({id:a.id,type:a.type,blob});}}assets=await getAssets();layers=d.layers||[];slots=d.slots||[];selected=null;selectedSlot=null;renderLibrary();renderAll();alert('تم فتح المشروع وصوره بنجاح.')}catch(err){alert('تعذر فتح المشروع. تأكد من اختيار ملف مشروع محفوظ من البرنامج.')}e.target.value='';};
+function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('exportBtn').onclick=async()=>{let c=document.createElement('canvas');c.width=c.height=2000;let ctx=c.getContext('2d');for(let l of layers.slice().sort((a,b)=>a.z-b.z)){let a=assets.find(x=>x.id===l.assetId);if(!a)continue;let im=new Image();im.src=urlFor(a);await im.decode();ctx.globalAlpha=l.opacity/100;ctx.drawImage(im,l.x,l.y,l.w,l.h)}ctx.globalAlpha=1;c.toBlob(b=>download(b,'design-2000x2000.png'),'image/png')};
+(async()=>{await openDB();assets=await getAssets();renderLibrary();renderAll()})().catch(e=>alert('تعذر فتح مكتبة الصور في هذا المتصفح: '+e.message));
+</script>
+</body></html>
